@@ -8,7 +8,7 @@
     set(key, value) { try { localStorage.setItem('bd-' + key, JSON.stringify(value)); } catch (e) { /* ignore */ } },
   };
 
-  const COLOR_NAMES = ['coral', 'sunny yellow', 'teal', 'periwinkle blue', 'orchid pink', 'driftwood brown', 'seagrass green'];
+  const COLOR_NAMES = ['strawberry', 'lemon', 'mint', 'blue raspberry', 'grape', 'orange', 'lime'];
   const SHELL_SVG = '<svg viewBox="0 0 100 100"><path d="M50 86 C24 84 10 62 14 42 C18 24 34 14 50 14 C66 14 82 24 86 42 C90 62 76 84 50 86Z" fill="var(--sand-0)" stroke="var(--ink)" stroke-width="3"/><path d="M50 84 L50 18 M50 84 L30 22 M50 84 L70 22 M50 84 L18 38 M50 84 L82 38" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M38 86 h24 l-4 8 h-16z" fill="var(--sand-1)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/></svg>';
 
   const settings = Object.assign({ appearance: 'auto', haptics: true, numbers: false }, store.get('settings', {}));
@@ -88,11 +88,31 @@
   function snapshot() { return { tubes: game.tubes.map((t) => t.slice()), extra: game.extra, pours: game.pours }; }
   function pushHistory() { game.history.push(snapshot()); if (game.history.length > 300) game.history.shift(); }
 
-  // Size the bottles to fit the screen, trying 1, 2 or 3 rows.
+  // The painted beach: where the crate's floor sits in the picture (fractions of its width/height).
+  const ART = { w: 1376, h: 692, l: 0.315, r: 0.685, floor: 0.80 };
+  // Keep the jars inside the crate: work out where the crate lands on screen (the picture
+  // is drawn with 'cover', centred) and pad the board area to match.
+  function fitScene(wrap) {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const s = Math.max(vw / ART.w, vh / ART.h);
+    const ox = (vw - ART.w * s) / 2, oy = (vh - ART.h * s) / 2;
+    const r = wrap.getBoundingClientRect();
+    const left = Math.max(8, ox + ART.l * ART.w * s - r.left);
+    const right = Math.max(8, r.right - (ox + ART.r * ART.w * s));
+    const bottom = Math.max(0, r.bottom - (oy + ART.floor * ART.h * s));
+    wrap.style.paddingLeft = left + 'px';
+    wrap.style.paddingRight = right + 'px';
+    wrap.style.paddingBottom = Math.min(bottom, r.height * 0.3) + 'px';
+  }
+
+  // Size the jars to fit the screen, trying 1, 2 or 3 rows.
   function layout() {
     if (!game) return;
     const wrap = $('boardWrap');
-    const W = Math.max(200, wrap.clientWidth - 8), H = Math.max(200, wrap.clientHeight - 16);
+    fitScene(wrap);
+    const pad = (k) => parseFloat(wrap.style[k]) || 0;
+    const W = Math.max(200, wrap.clientWidth - pad('paddingLeft') - pad('paddingRight') - 8);
+    const H = Math.max(200, wrap.clientHeight - pad('paddingBottom') - 16);
     const n = game.tubes.length;
     let best = null;
     for (let rows = 1; rows <= 3; rows++) {
@@ -100,8 +120,9 @@
       if (rows > 1 && Math.ceil(n / (rows - 1)) === cols) continue;
       const byW = W / (cols + 0.32 * (cols - 1));
       // tube height ≈ 3.62 × width, plus row gaps, tags and the lift space on top
-      const byH = (H - 26 - rows * 28) / (rows * 3.62 + (rows - 1) * 0.7);
-      const tw = Math.min(72, byW, byH);
+      // jar height ≈ 2.6 × width, plus row gaps, tags and the lift space on top
+      const byH = (H - 26 - rows * 28) / (rows * 2.6 + (rows - 1) * 0.7);
+      const tw = Math.min(96, byW, byH);
       if (!best || tw > best.tw + 0.5) best = { rows, cols, tw };
     }
     const tw = Math.floor(best.tw);
@@ -109,11 +130,11 @@
     b.style.setProperty('--cols', best.cols);
     b.style.setProperty('--tw', tw + 'px');
     b.style.setProperty('--gap', Math.round(tw * 0.32) + 'px');
-    b.style.setProperty('--unit', Math.round(tw * 0.78) + 'px');
-    b.style.setProperty('--neck', Math.round(tw * 0.5) + 'px');
+    b.style.setProperty('--unit', Math.round(tw * 0.53) + 'px');
+    b.style.setProperty('--neck', Math.round(tw * 0.38) + 'px');
   }
 
-  let corked = new Set(); // bottles already showing a cork, so only new corks drop in
+  let corked = new Set(); // jars already showing a cork, so only new corks drop in
   function render() {
     const b = $('board');
     let html = '';
@@ -132,7 +153,7 @@
       if (hintMove && hintMove.a === i) tag = '<span class="tag hint-tag">From</span>';
       else if (hintMove && hintMove.b === i) tag = '<span class="tag hint-tag">To</span>';
       else if (settings.numbers) tag = `<span class="tag">${i + 1}</span>`;
-      const label = t.length ? `Bottle ${i + 1}: ${t.map((c) => COLOR_NAMES[c]).join(', ')} (bottom to top)` : `Bottle ${i + 1}: empty`;
+      const label = t.length ? `Jar ${i + 1}: ${t.map((c) => COLOR_NAMES[c]).join(', ')} (bottom to top)` : `Jar ${i + 1}: empty`;
       html += `<button class="${cls.join(' ')}" data-i="${i}" aria-label="${label}"><span class="rim"></span><span class="cork"></span><div class="glass">${layers}</div>${tag}</button>`;
     });
     b.innerHTML = html;
@@ -144,8 +165,8 @@
   const sandDiv = (c, k, extra) => `<div class="sand" style="--c:${sandVar(c)};background-position:0 ${-k * 37}px;${extra || ''}"></div>`;
 
   /* ---------- Pouring animation ----------
-     The bottle lifts over the target, tips toward it, and a stream of loose grains
-     falls from its mouth while the sand level drops in one bottle and rises in the other. */
+     The jar lifts over the target, tips toward it, and a stream of loose grains
+     falls from its mouth while the sand level drops in one jar and rises in the other. */
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const nextFrame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -170,7 +191,7 @@
     const unit = parseFloat(getComputedStyle(board).getPropertyValue('--unit')) || 40;
     const side = (sr.left + sr.width / 2) <= (dr.left + dr.width / 2) ? 1 : -1;
 
-    // A floating copy of the source bottle does the pouring; the real one is hidden meanwhile.
+    // A floating copy of the source jar does the pouring; the real one is hidden meanwhile.
     const fly = src.cloneNode(true);
     fly.classList.remove('lifted', 'why', 'target');
     fly.classList.add('flying');
@@ -188,7 +209,7 @@
     const tilt = side * 112;
     const moveMs = 170, flowMs = 110 + 80 * count, fallMs = 110, backMs = 160;
 
-    // As the bottle tips past level, its sand slides down toward the mouth. A spacer at the
+    // As the jar tips past level, its sand slides down toward the mouth. A spacer at the
     // bottom of the copy grows to push the layers there, and keeps growing as sand pours out.
     const flyGlass = fly.querySelector('.glass');
     const srcLen = game.history.length ? game.history[game.history.length - 1].tubes[a].length : count;
@@ -204,7 +225,7 @@
     await wait(moveMs - 30);
     if (stale()) return;
 
-    // Sand leaves the tipped bottle...
+    // Sand leaves the tipped jar...
     const flyLayers = [...fly.querySelectorAll('.sand')].slice(-count);
     flyLayers.forEach((el) => { el.style.transition = `height ${flowMs}ms linear`; el.style.height = '0px'; });
     spacer.style.transition = `height ${flowMs}ms linear`;
@@ -250,7 +271,7 @@
         const flowing = el < o.flowMs;
         // The stream starts thin, swells, and thins out again at the end.
         const k = flowing ? Math.sin(Math.PI * Math.min(1, el / o.flowMs)) : 0;
-        const spawn = flowing ? Math.round((8 + 14 * k) * dt) : 0;
+        const spawn = flowing ? Math.round((1 + 3 * k) * dt) : 0;
         const wob = Math.sin(el / 50) * 1.2;
         for (let i = 0; i < spawn; i++) {
           parts.push({
@@ -258,7 +279,7 @@
             y: o.y + Math.random() * 3,
             vx: o.side * (0.25 + Math.random() * 0.35) * (1 - el / o.flowMs) + (Math.random() - .5) * 0.15,
             vy: 1.6 + Math.random() * 1.2,
-            s: 1.1 + Math.random() * 1.5,
+            s: 2 + Math.random() * 2.2,
             c: tones[(Math.random() * tones.length) | 0],
           });
         }
@@ -266,6 +287,18 @@
         const fill = Math.max(0, Math.min(1, (el - o.fallMs * 0.6) / o.flowMs));
         const surface = o.surface0 - o.rise * fill;
         ctx.clearRect(0, 0, W, H);
+        // The lemonade itself: one smooth stream from the jar's mouth down to the surface.
+        if (flowing) {
+          ctx.strokeStyle = o.color; ctx.lineCap = 'round';
+          ctx.lineWidth = 2 + 6 * k;
+          ctx.beginPath(); ctx.moveTo(o.x, o.y);
+          ctx.quadraticCurveTo(o.x + o.side * 6, o.y + (surface - o.y) * 0.3, o.x + o.side * 2, surface);
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = Math.max(1, 1.5 * k);
+          ctx.beginPath(); ctx.moveTo(o.x - 1, o.y + 2);
+          ctx.quadraticCurveTo(o.x + o.side * 5 - 1, o.y + (surface - o.y) * 0.3, o.x + o.side * 2 - 1, surface - 4);
+          ctx.stroke();
+        }
         for (let i = parts.length - 1; i >= 0; i--) {
           const p = parts[i];
           p.vy += 0.85 * dt; p.vx *= 0.97;
@@ -275,7 +308,7 @@
             continue;
           }
           ctx.fillStyle = p.c;
-          ctx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s * 1.2);
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.s / 2, 0, Math.PI * 2); ctx.fill();
         }
         // A soft puff where the grains land.
         if (flowing && el > o.fallMs * 0.5) {
@@ -306,23 +339,23 @@
     const t = game.tubes[i];
     if (!t) return;
     if (selected === -1) {
-      if (!t.length) { say('That bottle is empty. Pick one with sand in it first.'); return; }
-      if (E.isDone(t)) { say(`That bottle is all ${COLOR_NAMES[t[0]]} and finished. Nice!`); return; }
+      if (!t.length) { say('That jar is empty. Pick one with lemonade in it first.'); return; }
+      if (E.isDone(t)) { say(`That jar is all ${COLOR_NAMES[t[0]]} and finished. Nice!`); return; }
       selected = i; buzz(5); render(); say(`Now tap where the ${colorWord(t[t.length - 1])} should go.`);
       return;
     }
     if (selected === i) { selected = -1; render(); updateStatus(); return; }
     const n = E.pourAmount(game.tubes, selected, i);
     if (n) { doPour(selected, i); return; }
-    // Not a valid pour: gently explain, and pick up the tapped bottle instead if it has sand.
+    // Not a valid pour: gently explain, and pick up the tapped jar instead if it has sand.
     const src = game.tubes[selected];
     const c = src[src.length - 1];
     let why;
-    if (t.length >= E.CAP) why = 'That bottle is already full.';
-    else why = `The top of that bottle is ${colorWord(t[t.length - 1])}, so ${COLOR_NAMES[c]} can't go on it.`;
+    if (t.length >= E.CAP) why = 'That jar is already full.';
+    else why = `The top of that jar is ${colorWord(t[t.length - 1])}, so ${COLOR_NAMES[c]} can't go on it.`;
     if (t.length && !E.isDone(t)) {
       selected = i; render();
-      say(`${why} I picked that bottle up instead.`);
+      say(`${why} I picked that jar up instead.`);
     } else { selected = -1; render(); say(why); }
   }
 
@@ -361,16 +394,16 @@
     if (!game) return;
     const t = game.tubes;
     const anyPour = t.some((_, a) => t.some((__, b) => E.pourAmount(t, a, b) > 0));
-    if (!anyPour) { say('No pours left from here. Try <b>Undo</b>, or add a <b>Spare</b> bottle.', 600); return; }
+    if (!anyPour) { say('No pours left from here. Try <b>Undo</b>, or add a <b>Spare</b> jar.', 600); return; }
     const done = t.filter((x) => x.length && E.isDone(x)).length;
-    if (!game.pours) say('Tap a bottle to pick it up, then tap where to pour.');
+    if (!game.pours) say('Tap a jar to pick it up, then tap where to pour.');
     else if (done) say(`${done} of ${E.colorsFor(game.level)} colors sorted.`);
     else say('');
     // Quietly check whether this mix can still be finished (after a pause, never instantly).
     const snap = key();
     setTimeout(() => {
       if (!game || game.won || key() !== snap) return;
-      if (!E.solve(game.tubes, 60000)) say('This mix has gotten tangled and can’t be sorted from here. Tap <b>Hint</b> and I’ll take you back, or add a <b>Spare</b> bottle.');
+      if (!E.solve(game.tubes, 60000)) say('This mix has gotten tangled and can’t be sorted from here. Tap <b>Hint</b> and I’ll take you back, or add a <b>Spare</b> jar.');
     }, 1500);
   }
   const key = () => game ? JSON.stringify(game.tubes) : '';
@@ -389,7 +422,7 @@
     pushHistory();
     game.tubes.push([]); game.extra = true; selected = -1;
     closeHint(); layout(); render();
-    say('Here’s a spare empty bottle for this level. Use it to park a color while you untangle the rest.');
+    say('Here’s a spare empty jar for this level. Use it to park a color while you untangle the rest.');
     saveGame();
   }
 
@@ -430,8 +463,8 @@
       const canExtra = !game.extra;
       $('hintText').innerHTML = `Right now there’s no way to finish: every free spot is blocked by a color that has nowhere to go. ` +
         (game.history.length ? `Going back ${steps} pour${steps === 1 ? '' : 's'} gets you to a mix that can still be sorted.` : '') +
-        (canExtra ? ' A spare bottle would also give you room to move.' : '');
-      $('hintDo').textContent = game.history.length ? `Take me back ${steps} pour${steps === 1 ? '' : 's'}` : 'Add a spare bottle';
+        (canExtra ? ' A spare jar would also give you room to move.' : '');
+      $('hintDo').textContent = game.history.length ? `Take me back ${steps} pour${steps === 1 ? '' : 's'}` : 'Add a spare jar';
       $('hintDo').onclick = () => {
         closeHint();
         if (!game.history.length) { addTube(); return; }
@@ -453,13 +486,13 @@
     let text;
     if (dst.length) {
       const fills = E.uniform(dst) && dst.length + n === E.CAP;
-      text = `Pour the ${colorWord(c)} ${n === 1 ? 'sand' : 'sand (' + layers + ')'} from the <b>From</b> bottle onto the ${COLOR_NAMES[c]} in the <b>To</b> bottle. Matching colors can stack, and `;
-      if (fills) text += `that fills the bottle with only ${COLOR_NAMES[c]}, so it’s finished.`;
+      text = `Pour the ${colorWord(c)} ${n === 1 ? 'layer' : '(' + layers + ')'} from the <b>From</b> jar onto the ${COLOR_NAMES[c]} in the <b>To</b> jar. Matching flavors can stack, and `;
+      if (fills) text += `that fills the jar with only ${COLOR_NAMES[c]}, so it’s finished.`;
       else if (below !== undefined) text += `it uncovers the ${colorWord(below)} underneath so that can move next.`;
-      else text += 'it empties the From bottle, giving you a free bottle to work with.';
+      else text += 'it empties the From jar, giving you a free jar to work with.';
     } else {
-      text = `Pour the ${colorWord(c)} into the empty <b>To</b> bottle. Nothing on top of the other bottles matches it yet, so parking it there `;
-      text += below !== undefined ? `uncovers the ${colorWord(below)} underneath, which can then join its match.` : 'frees up the From bottle.';
+      text = `Pour the ${colorWord(c)} into the empty <b>To</b> jar. Nothing on top of the other jars matches it yet, so parking it there `;
+      text += below !== undefined ? `uncovers the ${colorWord(below)} underneath, which can then join its match.` : 'frees up the From jar.';
     }
     $('hintTitle').textContent = 'A good next pour';
     $('hintText').innerHTML = text;
@@ -481,7 +514,7 @@
     saveGame();
     say('All sorted!');
     $('winTitle').textContent = 'All sorted!';
-    $('winText').textContent = `Level ${game.level} finished in ${game.pours} pours. Every bottle is one color.`;
+    $('winText').textContent = `Level ${game.level} finished in ${game.pours} pours. Every jar is one flavor.`;
     setTimeout(() => $('winDlg').showModal(), 450);
   }
 

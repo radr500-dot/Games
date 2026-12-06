@@ -10,8 +10,8 @@
   --glass-inner: rgba(255, 255, 255, .7); --glass-dim: rgba(30, 80, 90, .14); --rim-hi: #ffffff; --rim-lo: #79a7ab;
   --floor-shadow: rgba(30, 70, 80, .22);
   --cork: #c9995f; --cork-hi: #e6c08c; --cork-lo: #946a3c; --cork-dot: rgba(95, 60, 28, .45);
-  --sand-0: #ff6b5e; --sand-1: #ffd23f; --sand-2: #1fc7c1; --sand-3: #5b8cff;
-  --sand-4: #d96bff; --sand-5: #b98a5e; --sand-6: #7ed957;
+  --sand-0: #ff4f6d; --sand-1: #ffd43b; --sand-2: #19d3c0; --sand-3: #3d8bff;
+  --sand-4: #a35cff; --sand-5: #ff9a2e; --sand-6: #84d936;
   color-scheme: light;
 }
 /* Moonlit Bay (dark) */
@@ -22,8 +22,8 @@
   --glass-inner: rgba(200, 240, 245, .18); --glass-dim: rgba(0, 0, 0, .35); --rim-hi: #b9e3e6; --rim-lo: #3f6f78;
   --floor-shadow: rgba(0, 0, 0, .45);
   --cork: #b8874f; --cork-hi: #dcb47c; --cork-lo: #7d5630; --cork-dot: rgba(60, 35, 15, .6);
-  --sand-0: #ff9e92; --sand-1: #ffd96f; --sand-2: #5fd0c4; --sand-3: #8e9cf0;
-  --sand-4: #e094d2; --sand-5: #d3a275; --sand-6: #a5dc82;
+  --sand-0: #ff6b84; --sand-1: #ffdc5e; --sand-2: #3fe0cf; --sand-3: #6aa6ff;
+  --sand-4: #b97cff; --sand-5: #ffab4f; --sand-6: #9be35a;
   --shadow: 0 6px 18px rgba(0, 0, 0, .35);
   color-scheme: dark;
 }
@@ -256,3 +256,37 @@ a.icon-btn { color: var(--ink); text-decoration: none; }
 /* Clearer glass so the painted crate shows through */
 #game { --glass: rgba(225, 248, 255, .32); --glass-edge: rgba(255, 255, 255, .95); --glass-inner: rgba(255, 255, 255, .55); --glass-shine: rgba(255, 255, 255, .95); --rim-lo: #8fd3e6; }
 :root[data-theme="dark"] #game { --glass: rgba(160, 210, 235, .18); --glass-edge: rgba(220, 240, 255, .8); }
+
+/* ---------- Lemonade jars ---------- */
+/* Mason-jar body: straight sides, softly rounded base */
+#game .tube .glass { border-radius: 14% 14% 22% 22% / 6% 6% 12% 12%; border-top-width: 0; padding-bottom: 4px; }
+/* Liquid: smooth and glossy, with a few bubbles, instead of sand grains */
+#game .sand {
+  background-color: var(--c);
+  background-image:
+    radial-gradient(circle at 30% 40%, rgba(255, 255, 255, .55) 0 1.6px, transparent 2.2px),
+    radial-gradient(circle at 68% 70%, rgba(255, 255, 255, .45) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 52% 22%, rgba(255, 255, 255, .4) 0 1px, transparent 1.6px),
+    linear-gradient(90deg, rgba(255, 255, 255, .28) 0 10%, transparent 24% 74%, rgba(0, 0, 0, .12));
+  background-size: 23px 19px, 29px 23px, 17px 27px, 100% 100%;
+  background-blend-mode: normal; opacity: .93;
+}
+#game .sand:last-child { box-shadow: inset 0 3px 0 rgba(255, 255, 255, .55); }
+/* Screw band at the mouth */
+#game .tube .rim {
+  left: 4%; right: 4%; top: -9px; height: 11px; border-radius: 4px;
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, .5) 0 1.5px, transparent 1.5px 3.5px),
+    linear-gradient(90deg, #a88a3c, #f3dc8b 35%, #d9b955 60%, #8c7030);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+}
+/* A finished jar gets a gingham cloth lid tied on */
+#game .tube.done .cork {
+  left: 50%; width: 112%; top: calc(var(--tw) * -.2); height: calc(var(--tw) * .26);
+  transform: translateX(-50%); clip-path: none; border-radius: 50% / 45%;
+  background:
+    linear-gradient(90deg, rgba(255, 79, 109, .55) 50%, transparent 0) 0 0 / 10px 10px,
+    linear-gradient(rgba(255, 79, 109, .55) 50%, #fff 0) 0 0 / 10px 10px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .12), inset 0 -3px 4px rgba(0, 0, 0, .12);
+}
+#game .tube.done .cork::before { display: none; }

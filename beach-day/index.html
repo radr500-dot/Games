@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Beach Day</title>
-  <meta name="description" content="A calm sand-sorting game.">
+  <meta name="description" content="A calm lemonade-sorting game.">
   <meta name="theme-color" content="#eef5f3">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -23,7 +23,7 @@
     <header class="home-head">
       <img src="art/island.webp" alt="" class="hero">
       <h1>Beach Day</h1>
-      <p class="tagline">Pour the sand until every bottle is one color.</p>
+      <p class="tagline">Pour the lemonade until every jar is one flavor.</p>
     </header>
 
     <button id="playBtn" class="card play">
@@ -65,7 +65,7 @@
     </header>
 
     <div id="boardWrap" class="board-wrap">
-      <div id="board" class="board" aria-label="Sand bottles"></div>
+      <div id="board" class="board" aria-label="Lemonade jars"></div>
     </div>
 
     <p id="status" class="status" aria-live="polite"></p>
@@ -87,13 +87,13 @@
   <dialog id="howDlg" class="sheet">
     <h2>How to play</h2>
     <ul class="rules">
-      <li>Each bottle holds <b>four layers</b> of sand. Sort them so every bottle is <b>one color</b> (or empty).</li>
-      <li>Tap a bottle to pick it up, then tap another bottle to <b>pour</b> its top layer in.</li>
-      <li>Sand can go into an <b>empty bottle</b>, or onto sand of the <b>same color</b>, as long as there's room.</li>
+      <li>Each jar holds <b>four layers</b> of lemonade. Sort them so every jar is <b>one flavor</b> (or empty).</li>
+      <li>Tap a jar to pick it up, then tap another jar to <b>pour</b> its top layer in.</li>
+      <li>Lemonade can go into an <b>empty jar</b>, or onto the <b>same flavor</b>, as long as there's room.</li>
       <li>Matching layers on top pour together, as many as will fit.</li>
       <li>No timer and no way to lose. <b>Undo</b> as much as you like, or <b>Restart</b> the level.</li>
-      <li>Stuck? <b>Hint</b> tells you a good next pour and why. <b>Spare</b> adds one extra empty bottle for the level.</li>
-      <li class="desktop-only">On a computer: number keys 1 to 9 pick bottles, Ctrl/⌘+Z undoes, H gives a hint.</li>
+      <li>Stuck? <b>Hint</b> tells you a good next pour and why. <b>Spare</b> adds one extra empty jar for the level.</li>
+      <li class="desktop-only">On a computer: number keys 1 to 9 pick jars, Ctrl/⌘+Z undoes, H gives a hint.</li>
     </ul>
     <form method="dialog"><button class="primary">Got it</button></form>
   </dialog>
@@ -107,7 +107,7 @@
       <button type="button" data-mode="auto">Match phone</button>
     </div>
     <label class="toggle"><input type="checkbox" id="optHaptics" checked><span>Vibrate on pours (where supported)</span></label>
-    <label class="toggle"><input type="checkbox" id="optNumbers"><span>Show bottle numbers</span></label>
+    <label class="toggle"><input type="checkbox" id="optNumbers"><span>Show jar numbers</span></label>
     <form method="dialog"><button class="primary">Done</button></form>
   </dialog>
 

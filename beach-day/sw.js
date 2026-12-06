@@ -1,9 +1,10 @@
 // Offline support: keep a copy of the app so it opens with no signal.
 // Only this game's old caches are cleared; other games and My Games share the same site storage.
-const CACHE = 'beach-day-v4';
+const CACHE = 'beach-day-v5';
 const FILES = [
   './', './index.html', './style.css', './app.js', './engine.js',
-  './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'
+  './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png',
+  './art/beach-wide.webp', './art/island.webp'
 ];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

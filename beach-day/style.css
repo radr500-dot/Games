@@ -10,8 +10,8 @@
   --glass-inner: rgba(255, 255, 255, .7); --glass-dim: rgba(30, 80, 90, .14); --rim-hi: #ffffff; --rim-lo: #79a7ab;
   --floor-shadow: rgba(30, 70, 80, .22);
   --cork: #c9995f; --cork-hi: #e6c08c; --cork-lo: #946a3c; --cork-dot: rgba(95, 60, 28, .45);
-  --sand-0: #f08a7e; --sand-1: #f5cf63; --sand-2: #3fb2a6; --sand-3: #6f7fd1;
-  --sand-4: #c77bb8; --sand-5: #b8865a; --sand-6: #8cc46a;
+  --sand-0: #ff6b5e; --sand-1: #ffd23f; --sand-2: #1fc7c1; --sand-3: #5b8cff;
+  --sand-4: #d96bff; --sand-5: #b98a5e; --sand-6: #7ed957;
   color-scheme: light;
 }
 /* Moonlit Bay (dark) */
@@ -222,3 +222,37 @@ dialog form { margin-top: 12px; }
 .hub-pill svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .hub-pill:active, .hub-link:active { transform: scale(.94); }
 a.icon-btn { color: var(--ink); text-decoration: none; }
+
+/* ---------- Beach Diorama look (painted scene + orange buttons) ---------- */
+:root { --btn-top: #ffb547; --btn-bot: #ff8a1f; --btn-edge: #c4570b; --title-edge: #0b6f8f; }
+#home { background: linear-gradient(180deg, #8fdcf5 0%, #d7f4fb 38%, #fbf1da 100%); max-width: none; }
+:root[data-theme="dark"] #home { background: linear-gradient(180deg, #1b2a5c 0%, #3a3f74 45%, #6b4f6e 100%); }
+#home > * { width: 100%; max-width: 620px; margin-left: auto; margin-right: auto; }
+#home > .hub-pill, #home > .home-mode { width: auto; }
+.home-head { margin-top: 56px; }
+.hero { width: 100%; max-width: 420px; border-radius: 28px; display: block; margin: 0 auto; box-shadow: 0 12px 30px rgba(11, 111, 143, .25); }
+.home-head h1 { color: #fff; font-size: 40px; font-weight: 900; text-shadow: 0 3px 0 var(--title-edge), 0 0 2px var(--title-edge); -webkit-text-stroke: 1.5px var(--title-edge); margin-top: 16px; }
+.home-head .tagline { color: var(--ink); font-weight: 600; }
+.play { background: linear-gradient(var(--btn-top), var(--btn-bot)); border: 3px solid #fff; box-shadow: 0 5px 0 var(--btn-edge), 0 10px 18px rgba(0, 0, 0, .18); }
+.play .card-title { text-shadow: 0 2px 0 var(--btn-edge); }
+
+#game { max-width: none; position: relative; isolation: isolate; }
+#game > .bar, #game > .status, #game > .hint-box, #game > .tools { width: 100%; max-width: 620px; margin-left: auto; margin-right: auto; }
+.scene { position: fixed; inset: 0; z-index: -1; background: #f6d79c url(art/beach-wide.webp) center / cover no-repeat; }
+:root[data-theme="dark"] .scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 26, 80, .62), rgba(30, 20, 60, .5)); }
+.board-wrap { align-items: flex-end; }
+#game .icon-btn, #game .tool {
+  background: linear-gradient(var(--btn-top), var(--btn-bot)); color: #fff; border: 3px solid #fff;
+  box-shadow: 0 4px 0 var(--btn-edge), 0 8px 14px rgba(0, 0, 0, .2); font-weight: 800; text-shadow: 0 1px 0 var(--btn-edge);
+}
+#game .icon-btn svg, #game .tool svg { stroke-width: 2.6; }
+#game .bar-title { color: #fff; font-size: 24px; font-weight: 900; text-shadow: 0 3px 0 var(--title-edge), 0 0 2px var(--title-edge); -webkit-text-stroke: 1px var(--title-edge); }
+#game .bar-sub { color: #fff; font-weight: 700; text-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
+#game .status { background: rgba(255, 255, 255, .9); color: #234650; border-radius: 999px; padding: 6px 14px; width: auto; max-width: min(92%, 560px); box-shadow: 0 4px 12px rgba(0, 0, 0, .15); }
+#game .status:empty { visibility: hidden; }
+.tube { filter: drop-shadow(0 6px 5px rgba(90, 55, 20, .35)); }
+.tube::before { display: none; }
+#game .tube .tag { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+/* Clearer glass so the painted crate shows through */
+#game { --glass: rgba(225, 248, 255, .32); --glass-edge: rgba(255, 255, 255, .95); --glass-inner: rgba(255, 255, 255, .55); --glass-shine: rgba(255, 255, 255, .95); --rim-lo: #8fd3e6; }
+:root[data-theme="dark"] #game { --glass: rgba(160, 210, 235, .18); --glass-edge: rgba(220, 240, 255, .8); }

@@ -88,11 +88,31 @@
   function snapshot() { return { tubes: game.tubes.map((t) => t.slice()), extra: game.extra, pours: game.pours }; }
   function pushHistory() { game.history.push(snapshot()); if (game.history.length > 300) game.history.shift(); }
 
+  // The painted beach: where the crate's floor sits in the picture (fractions of its width/height).
+  const ART = { w: 1376, h: 692, l: 0.315, r: 0.685, floor: 0.80 };
+  // Keep the bottles inside the crate: work out where the crate lands on screen (the picture
+  // is drawn with 'cover', centred) and pad the board area to match.
+  function fitScene(wrap) {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const s = Math.max(vw / ART.w, vh / ART.h);
+    const ox = (vw - ART.w * s) / 2, oy = (vh - ART.h * s) / 2;
+    const r = wrap.getBoundingClientRect();
+    const left = Math.max(8, ox + ART.l * ART.w * s - r.left);
+    const right = Math.max(8, r.right - (ox + ART.r * ART.w * s));
+    const bottom = Math.max(0, r.bottom - (oy + ART.floor * ART.h * s));
+    wrap.style.paddingLeft = left + 'px';
+    wrap.style.paddingRight = right + 'px';
+    wrap.style.paddingBottom = Math.min(bottom, r.height * 0.3) + 'px';
+  }
+
   // Size the bottles to fit the screen, trying 1, 2 or 3 rows.
   function layout() {
     if (!game) return;
     const wrap = $('boardWrap');
-    const W = Math.max(200, wrap.clientWidth - 8), H = Math.max(200, wrap.clientHeight - 16);
+    fitScene(wrap);
+    const pad = (k) => parseFloat(wrap.style[k]) || 0;
+    const W = Math.max(200, wrap.clientWidth - pad('paddingLeft') - pad('paddingRight') - 8);
+    const H = Math.max(200, wrap.clientHeight - pad('paddingBottom') - 16);
     const n = game.tubes.length;
     let best = null;
     for (let rows = 1; rows <= 3; rows++) {
